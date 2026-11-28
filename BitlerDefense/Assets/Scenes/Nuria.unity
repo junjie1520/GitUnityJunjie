@@ -927,6 +927,7 @@ GameObject:
   m_Component:
   - component: {fileID: 15689689}
   - component: {fileID: 15689688}
+  - component: {fileID: 15689690}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -948,6 +949,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManagerJunJie
   _waveManager: {fileID: 744532859}
   _base: {fileID: 191843935}
+  _tpManager: {fileID: 2129666015}
+  _dataSaveLoader: {fileID: 15689690}
+  _money: 0
 --- !u!4 &15689689
 Transform:
   m_ObjectHideFlags: 0
@@ -963,6 +967,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &15689690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15689687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89dcc930292e964ba0b973ab0270a28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DataSaveLoad
 --- !u!1 &52216746
 GameObject:
   m_ObjectHideFlags: 0

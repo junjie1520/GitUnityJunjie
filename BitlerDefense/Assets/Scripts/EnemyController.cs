@@ -3,10 +3,8 @@ using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
-    [SerializeField] // Luego quitar esto, es para pruebas
     private SOEnemigos _enemy;
     public SOEnemigos Enemy => _enemy;
-    [SerializeField] // Luego quitar esto, es para pruebas
     private int _hp;
     private string _direction;
     private string _nextDirection = "";

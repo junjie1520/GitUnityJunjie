@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -7,42 +8,71 @@ public class GameManager : MonoBehaviour
     [SerializeField] private WaveManager _waveManager;
     [SerializeField] private BaseBehaviour _base;
     [SerializeField] private TurretPlacementManager _tpManager;
-    [SerializeField] //Luego se quita, ahora es para ver el dinero
+    [SerializeField] private DataSaveLoad _dataSaveLoader;
     private int _money;
     private int MinesL1;
     private int MinesL2;
     private int MinesL3;
     private bool _levelEnded;
+    public event Action<int> OnMoneyChange;
+    public event Action<string> OnGameSaveLoad;
+    public event Action<bool> OnGameEnd;
     
     void Start()
     {
-        MinesL1 = 0;
-        MinesL2 = 0;
-        MinesL3 = 0;
-        IniciarJuego();
+        if (_dataSaveLoader.HasSave())
+        {
+            SaveData saveData = _dataSaveLoader.Load();
+            Load(saveData);
+        }
+        else
+        {
+            Init();
+        }
     }
     void OnEnable() 
     {
+        _waveManager.OnWaveComplete += SaveStatus;
         _waveManager.OnLevelComplete += LevelEnd; 
         _base.OnBaseDestroyed += LevelEnd;
         _tpManager.OnMinePlaceOrUpgrade += MinePlacedOrUpgraded;
     }
     void OnDisable() 
     { 
+        _waveManager.OnWaveComplete -= SaveStatus;
         _waveManager.OnLevelComplete -= LevelEnd; 
         _base.OnBaseDestroyed -= LevelEnd;
         _tpManager.OnMinePlaceOrUpgrade -= MinePlacedOrUpgraded;
     }
-
-    private void IniciarJuego()
+    private void Load(SaveData data)
     {
-        _waveManager.StartLevel();
+        OnGameSaveLoad?.Invoke("Game Loaded!");
+        Time.timeScale = 1f;
+        _waveManager.StartWave(data.wave);
+        _base.HP = data.HPBase;
+        _money = data.money;
+        foreach(SaveData.ConstructionData constructionData in data.constructionDatas)
+        {
+            _tpManager.LoadTurret(constructionData);
+        }
+        OnMoneyChange?.Invoke(_money);
+        StartCoroutine(AddMoney());
+    }
+    private void Init()
+    {
+        MinesL1 = 0;
+        MinesL2 = 0;
+        MinesL3 = 0;
+        Time.timeScale = 1f;
+        _waveManager.StartWave(0);
+        OnMoneyChange?.Invoke(_money);
         StartCoroutine(AddMoney());
     }
 
     private IEnumerator AddMoney()
     {
         _money += 5 + (MinesL1*5) + (MinesL2*6) + (MinesL3*7);
+        OnMoneyChange?.Invoke(_money);
         yield return new WaitForSeconds(3f);
         StartCoroutine(AddMoney());
     }
@@ -51,6 +81,7 @@ public class GameManager : MonoBehaviour
     {
         if (_money < value) return false;
         _money -= value;
+        OnMoneyChange?.Invoke(_money);
         return true;
     }
 
@@ -59,9 +90,9 @@ public class GameManager : MonoBehaviour
         if (_levelEnded) return;
         _levelEnded = true;
         Time.timeScale = 0f;
-        Debug.Log("Nivel terminado " + (win ? ", has ganado" : ", has perdido"));
-        // Aqui hacer ir a la pantalla de ggs
+        _dataSaveLoader.Delete();
         StopAllCoroutines();
+        OnGameEnd?.Invoke(win);
     }
 
     private void MinePlacedOrUpgraded(int oldLevel, int newLevel)
@@ -93,5 +124,12 @@ public class GameManager : MonoBehaviour
         {
             MinesL3--;
         }
+    }
+
+    private void SaveStatus(int wave)
+    {
+        _dataSaveLoader.Save(new SaveData(_tpManager.Constructions, _base.HP,
+        _money, wave));
+        OnGameSaveLoad?.Invoke("Game Saved!");
     }
 }

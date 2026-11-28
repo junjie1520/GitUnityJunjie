@@ -21,9 +21,16 @@ public class TurretPlacementManager : MonoBehaviour
     [SerializeField] private GameManager _gameManager;
     public event Action<int, int> OnMinePlaceOrUpgrade;
     private List<ConstructionBehaviour> _constructions = new List<ConstructionBehaviour>();
+    public ConstructionBehaviour[] Constructions => _constructions.ToArray();
     private Vector3Int _selectedCell;
     private ConstructionBehaviour _selectedConstruction;
     private bool _clickPending;
+
+    private int _mines;
+    private int _lasers;
+    private int _turrets;
+    private int _bombs;
+    public event Action<string> OnNotify;
 
     private void OnEnable()
     {
@@ -64,16 +71,30 @@ public class TurretPlacementManager : MonoBehaviour
         }
 
         Vector2 mousePosition = _mousePosition.action.ReadValue<Vector2>();
+        if (!Camera.main.pixelRect.Contains(mousePosition))
+        {
+            return;
+        }
         Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
         Vector3Int cell = _tilemap.WorldToCell(mouseWorldPosition);
-        SelectCell(cell);   
+        SelectCell(cell);
+    }
+
+    private bool IsBorderCell(Vector3Int cell)
+    {
+        Camera cam = Camera.main;
+        // primera y última casilla visibles (0.001/0.999 para no coger la de fuera si el borde cae justo en una línea)
+        Vector3Int min = _tilemap.WorldToCell(cam.ViewportToWorldPoint(new Vector3(0.001f, 0.001f, 0f)));
+        Vector3Int max = _tilemap.WorldToCell(cam.ViewportToWorldPoint(new Vector3(0.999f, 0.999f, 0f)));
+
+        return cell.x <= min.x || cell.x >= max.x || cell.y <= min.y || cell.y >= max.y;
     }
 
     public void SelectCell(Vector3Int cell)
     {
         CloseMenus();
 
-        if (_tilemap.HasTile(cell))
+        if (IsBorderCell(cell) || _tilemap.HasTile(cell))
         {
             return;
         }
@@ -103,26 +124,27 @@ public class TurretPlacementManager : MonoBehaviour
 
     public void Place(int type)
     {
-        if (_gameManager.TryBuyTurret(_firstLevels[type].Value))
+        SOConstruction.ConstructionType t = _firstLevels[type].Type;
+        if (!HasRoom(t))
         {
-            Vector3 position = _tilemap.GetCellCenterWorld(_selectedCell);
-            GameObject newConstruction = Instantiate(_constructionPrefab, position, Quaternion.identity);
-            ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
-            construction.Init(_firstLevels[type]);
-            _constructions.Add(construction);
-            if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
-            {
-                OnMinePlaceOrUpgrade?.Invoke(0,construction.Level);
-            }
-            CloseMenus();
+            OnNotify?.Invoke("Max number of turret type: " + t);
+        }else if (!_gameManager.TryBuyTurret(_firstLevels[type].Value))
+        {
+            OnNotify?.Invoke("Insufficient funds!");
         }
         else
         {
-            Debug.Log("Dinero insuficiente");
-            CloseMenus();
-            // Mostrar TOAST
+            Vector3 position = _tilemap.GetCellCenterWorld(_selectedCell);
+                GameObject newConstruction = Instantiate(_constructionPrefab, position, Quaternion.identity);
+                ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
+                construction.Init(_firstLevels[type]);
+                _constructions.Add(construction);
+                if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
+                {
+                    OnMinePlaceOrUpgrade?.Invoke(0,construction.Level);
+                }
         }
-        
+        CloseMenus();
     }
 
     public void Upgrade()
@@ -131,7 +153,7 @@ public class TurretPlacementManager : MonoBehaviour
         {
             return;
         }
-        if (_gameManager.TryBuyTurret(_selectedConstruction.Construction.Value+(_selectedConstruction.Level*10)))
+        if (_gameManager.TryBuyTurret(_selectedConstruction.Construction.Value*_selectedConstruction.Level))
         {
             int lastLevel = _selectedConstruction.Level;
             _selectedConstruction.Level++;
@@ -145,8 +167,8 @@ public class TurretPlacementManager : MonoBehaviour
         }
         else
         {
+            OnNotify?.Invoke("Insufficient funds!");
             CloseMenus();
-            // Mostrar TOAST
         }
     }
 
@@ -156,7 +178,7 @@ public class TurretPlacementManager : MonoBehaviour
         {
             return;
         }
-
+        GetCount(_selectedConstruction.Construction.Type,-1);
         _constructions.Remove(_selectedConstruction);
         if (_selectedConstruction.Construction.Type == SOConstruction.ConstructionType.Mine)
         {
@@ -179,4 +201,56 @@ public class TurretPlacementManager : MonoBehaviour
         menu.transform.position = _tilemap.GetCellCenterWorld(_selectedCell);
         menu.SetActive(true);
     }
+
+    public void LoadTurret(SaveData.ConstructionData constructionData)
+    {
+        GameObject newConstruction = Instantiate(_constructionPrefab, constructionData.position, Quaternion.identity);
+        ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
+        construction.Init(GetConstructionByType(constructionData.type));
+        construction.Level = constructionData.level;
+        GetCount(construction.Construction.Type,1);
+        _constructions.Add(construction);
+        if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
+        {
+            OnMinePlaceOrUpgrade?.Invoke(0,construction.Level);
+        }
+    }
+
+    private SOConstruction GetConstructionByType(SOConstruction.ConstructionType type)
+    {
+        foreach (SOConstruction soc in _firstLevels)
+        {
+            if (soc.Type == type)
+            {
+                return soc;
+            }
+        }
+        return null;
+    }
+
+    private int GetCount(SOConstruction.ConstructionType type, int change = 0)
+    {
+        switch (type)
+        {
+            case SOConstruction.ConstructionType.Projectil: return _turrets += change;
+            case SOConstruction.ConstructionType.Laser: return _lasers += change;
+            case SOConstruction.ConstructionType.Mine: return _mines += change;
+            case SOConstruction.ConstructionType.Bomb: return _bombs += change;
+            default: return 0;
+        }
+    }
+
+    private int GetLimit(SOConstruction.ConstructionType type)
+    {
+        switch (type)
+        {
+            case SOConstruction.ConstructionType.Projectil: return 6;
+            case SOConstruction.ConstructionType.Laser: return 3;
+            case SOConstruction.ConstructionType.Mine: return 5;
+            case SOConstruction.ConstructionType.Bomb: return 2;
+            default: return 0;
+        }
+    }
+
+    private bool HasRoom(SOConstruction.ConstructionType type) => GetCount(type) < GetLimit(type);
 }

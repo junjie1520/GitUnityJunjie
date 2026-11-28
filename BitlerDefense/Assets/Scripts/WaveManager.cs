@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 public class WaveManager : MonoBehaviour
@@ -15,16 +16,22 @@ public class WaveManager : MonoBehaviour
     [SerializeField]
     private List<Wave> _waves;
     public event Action<bool> OnLevelComplete;
+    public event Action<int,int> OnWaveChanged;
+    public event Action<int> OnWaveComplete;
     private int _alive;
     private bool _spawnFinish;
     private int _countdown = 10;
+    private int _waveNum = 0;
+
     void Awake()
     {
         _spawner = GetComponent<SpawnerEnemy>();
     }
 
-    public void StartLevel()
+    public void StartWave(int wavenum)
     {
+        _waveNum = wavenum;
+        OnWaveChanged?.Invoke(_waveNum+1, _waves.Count);
         StartCoroutine(Spawn());
     }
 
@@ -35,20 +42,22 @@ public class WaveManager : MonoBehaviour
             yield return new WaitForSeconds(1f);
             _countdown--;
         }
-        foreach (var round in _waves)
+        for (;_waveNum != _waves.Count;_waveNum++)
         {
-            foreach (var enemy in round._wave)
+            foreach (var enemy in _waves[_waveNum]._wave)
             {
                 EnemyController e = _spawner.Spawn(enemy);
                 _alive++;
                 e.OnDeath += EnemyDeath;
-                yield return new WaitForSeconds(round._cooldown);
+                yield return new WaitForSeconds(_waves[_waveNum]._cooldown);
             }
             while (_alive != 0)
             {
                 yield return new WaitForSeconds(1f);
             }
             yield return new WaitForSeconds(5f);
+            OnWaveComplete?.Invoke(_waveNum + 1);
+            OnWaveChanged?.Invoke(_waveNum + 2, _waves.Count);
         }
         _spawnFinish = true;
         CheckEnd();

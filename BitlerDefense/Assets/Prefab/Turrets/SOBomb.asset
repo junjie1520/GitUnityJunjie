@@ -18,5 +18,5 @@ MonoBehaviour:
   _type: 2
   _soAtack: {fileID: 11400000, guid: d206c6f4eb064654db4381aa394ee879, type: 2}
   _damage: 5
-  _cooldown: 5
-  _value: 50
+  _cooldown: 7
+  _value: 75

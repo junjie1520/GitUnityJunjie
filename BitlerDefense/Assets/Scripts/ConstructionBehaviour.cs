@@ -109,7 +109,7 @@ public class ConstructionBehaviour : MonoBehaviour
                 {
                     GameObject bomb = Instantiate(_AtackPrefab, transform.position, Quaternion.identity);
                     bomb.GetComponent<AtackBehaviour>().Init(null,_contruction.soAtack, 0, true);
-                    foreach (GameObject candidate in _enemyList)
+                    foreach (GameObject candidate in _enemyList.ToArray())
                     {
                         candidate.GetComponent<EnemyController>().Damaged(_damage);
                     }

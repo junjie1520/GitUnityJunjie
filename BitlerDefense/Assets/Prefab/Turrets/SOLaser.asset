@@ -19,4 +19,4 @@ MonoBehaviour:
   _soAtack: {fileID: 11400000, guid: d82c4fe334f0d5b469615dadc8ae9a0f, type: 2}
   _damage: 1
   _cooldown: 1
-  _value: 40
+  _value: 50
