@@ -18,6 +18,7 @@ public class TurretPlacementManager : MonoBehaviour
     [SerializeField] private SOConstruction[] _firstLevels;
     [SerializeField] private Button _upgradeButton;
     [SerializeField] private Text _levelLabel;
+    [SerializeField] private Text _upgradeLabel;
     [SerializeField] private GameManager _gameManager;
     public event Action<int, int> OnMinePlaceOrUpgrade;
     private List<ConstructionBehaviour> _constructions = new List<ConstructionBehaviour>();
@@ -134,15 +135,16 @@ public class TurretPlacementManager : MonoBehaviour
         }
         else
         {
+            GetCount(t,1);
             Vector3 position = _tilemap.GetCellCenterWorld(_selectedCell);
-                GameObject newConstruction = Instantiate(_constructionPrefab, position, Quaternion.identity);
-                ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
-                construction.Init(_firstLevels[type]);
-                _constructions.Add(construction);
-                if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
-                {
-                    OnMinePlaceOrUpgrade?.Invoke(0,construction.Level);
-                }
+            GameObject newConstruction = Instantiate(_constructionPrefab, position, Quaternion.identity);
+            ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
+            construction.Init(_firstLevels[type]);
+            _constructions.Add(construction);
+            if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
+            {
+                OnMinePlaceOrUpgrade?.Invoke(0,construction.Level);
+            }
         }
         CloseMenus();
     }
@@ -153,7 +155,7 @@ public class TurretPlacementManager : MonoBehaviour
         {
             return;
         }
-        if (_gameManager.TryBuyTurret(_selectedConstruction.Construction.Value*_selectedConstruction.Level))
+        if (_gameManager.TryBuyTurret(_selectedConstruction.Construction.Value*(_selectedConstruction.Level+1)))
         {
             int lastLevel = _selectedConstruction.Level;
             _selectedConstruction.Level++;
@@ -197,6 +199,17 @@ public class TurretPlacementManager : MonoBehaviour
 
     private void ShowMenu(GameObject menu)
     {
+        if (menu == _editMenu)
+        {
+            if (_selectedConstruction.Level < 3)
+            {
+                _upgradeLabel.text = (_selectedConstruction.Construction.Value*(_selectedConstruction.Level+1))+"€";
+            }
+            else
+            {
+                _upgradeLabel.text = "NA";
+            }
+        }
         menu.transform.localScale = Vector3.one * (_menuSize / 100f);
         menu.transform.position = _tilemap.GetCellCenterWorld(_selectedCell);
         menu.SetActive(true);
@@ -244,8 +257,8 @@ public class TurretPlacementManager : MonoBehaviour
     {
         switch (type)
         {
-            case SOConstruction.ConstructionType.Projectil: return 6;
-            case SOConstruction.ConstructionType.Laser: return 3;
+            case SOConstruction.ConstructionType.Projectil: return 10;
+            case SOConstruction.ConstructionType.Laser: return 5;
             case SOConstruction.ConstructionType.Mine: return 5;
             case SOConstruction.ConstructionType.Bomb: return 2;
             default: return 0;

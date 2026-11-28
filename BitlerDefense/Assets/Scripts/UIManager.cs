@@ -118,6 +118,7 @@ public class UIManager : MonoBehaviour
 
     public void Exit()
     {
-        SceneManager.LoadScene("LevelSelect");
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("LevelSelector");
     }
 }

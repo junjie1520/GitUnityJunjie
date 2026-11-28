@@ -1,16 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class MenuManager : MonoBehaviour
+public class ScreenManager : MonoBehaviour
 {
-
-    public void CargarEscena(string nombreEscena)
+    public void ChangeScene(string scene)
     {
-        SceneManager.LoadScene(nombreEscena);
+        SceneManager.LoadScene(scene);
     }
-
-    
-    public void Salir()
+    public void Exit()
     {
         #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

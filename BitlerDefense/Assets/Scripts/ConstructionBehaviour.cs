@@ -134,8 +134,7 @@ public class ConstructionBehaviour : MonoBehaviour
 
         while (enemy != null && _enemyList.Contains(enemy))
         {
-
-            Spin((_enemyList[0].transform.position - transform.position).normalized);
+            Spin((enemy.transform.position - transform.position).normalized);
             Vector2 posTurret = transform.position;
             Vector2 posEnemy = enemy.transform.position;
             Vector2 diferencia = posEnemy - posTurret;

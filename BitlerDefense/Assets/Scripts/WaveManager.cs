@@ -57,7 +57,7 @@ public class WaveManager : MonoBehaviour
             }
             yield return new WaitForSeconds(5f);
             OnWaveComplete?.Invoke(_waveNum + 1);
-            OnWaveChanged?.Invoke(_waveNum + 2, _waves.Count);
+            if (_waveNum + 1 < _waves.Count) OnWaveChanged?.Invoke(_waveNum + 2, _waves.Count);
         }
         _spawnFinish = true;
         CheckEnd();
