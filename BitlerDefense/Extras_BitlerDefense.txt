@@ -1,0 +1,48 @@
+BITLER DEFENSE - Proyecto 03 Tower Defense
+Equipo: JunJie, Christian, Nuria
+Escena inicial: BitlerDefense/Assets/Scenes/Start.unity
+(Más detalles en BitlerDefense/README.md)
+
+==================================================
+EXTRAS IMPLEMENTADOS Y DÓNDE ESTÁN
+==================================================
+
+1. IA Y MOVIMIENTO DE LOS ENEMIGOS
+   - Los enemigos caminan solos con linearVelocity. Cada giro del camino tiene un
+     Node (instanciado por el RuleTile) que mira las 4 casillas vecinas y le da al
+     enemigo la siguiente dirección (aleatoria, sin dar media vuelta). El enemigo
+     gira al llegar al centro del nodo usando el producto escalar (Vector2.Dot).
+     -> Assets/Scripts/NodeBehaviour.cs
+     -> Assets/Scripts/EnemyController.cs (FixedUpdate, SetNextDirection, ChangeDirection)
+     -> Assets/Assets/TileMap/RuleTile.asset, Assets/Assets/TileMap/Node.prefab
+   - 4 tipos de enemigo con ScriptableObjects: Lobo (normal), Oso (tanque),
+     Tortuga (rápido) y Birle (Phantom: solo le hace daño la bomba;
+     los proyectiles lo atraviesan).
+     -> Assets/Scripts/SOscripts/SOEnemigos.cs, Assets/Prefab/Enemys/*.asset
+   - El sprite se voltea según vaya a izquierda o derecha.
+     -> EnemyController.ChangeDirection
+
+2. POOLS (sin ObjectPool de Unity, con listas propias)
+   - Enemigos: se crean 30 al empezar y se reutilizan activándolos y
+     desactivándolos. Si no queda ninguno libre, se crea uno más. Al reutilizarlo
+     se resetea su estado (vida, dirección, collider, sprite).
+     -> Assets/Scripts/SpawnerEnemy.cs (Awake, GetFreeEnemy, Spawn)
+     -> EnemyController.Inicializar, EnemyController.Deactivate
+   - Proyectiles y explosiones: 30 reutilizables. El proyectil escucha OnDeath
+     de su objetivo para no perseguir a un enemigo muerto que se ha reutilizado.
+     -> Assets/Scripts/AtackPool.cs (en el prefab Managers&UI)
+     -> AtackBehaviour.Init, TargetDied, Release
+   - Láser: cada torreta láser crea su láser una vez y lo activa / desactiva.
+     -> ConstructionBehaviour.LaserShoot
+
+3. TILEMAP CON VARIAS CAPAS
+   - Cada nivel tiene 3 Tilemaps en el mismo Grid: Ground (suelo), Path (camino,
+     con el RuleTile que crea los nodos) y Blocks (bloqueos). No se puede
+     construir sobre Path ni sobre Blocks.
+     -> TurretPlacementManager.IsBlocked, _blockedTilemaps
+
+4. ANIMACIONES
+   - Enemigos: animaciones según la vida (FullHP, Fase2, FaseTerminal, Dead).
+     -> EnemyController.Damaged
+   - Ataques: proyectil, láser, explosión de la bomba y moneda de la mina.
+     -> Assets/Prefab/Atacks/Animations/

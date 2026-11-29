@@ -8,9 +8,8 @@ public class ConstructionBehaviour : MonoBehaviour
     private SOConstruction _contruction;
 
     private Coroutine _shootCoroutine;
-
-    [SerializeField]
-    private GameObject _AtackPrefab;
+    private AtackPool _atackPool;
+    public void SetPool(AtackPool pool) { _atackPool = pool; }
 
     [SerializeField]
     private int _level;
@@ -98,8 +97,7 @@ public class ConstructionBehaviour : MonoBehaviour
         {
             case SOConstruction.ConstructionType.Projectil:
                 Spin((_enemyList[0].transform.position - transform.position).normalized);
-                GameObject atack = Instantiate(_AtackPrefab, transform.position, Quaternion.identity);
-                atack.GetComponent<AtackBehaviour>().Init(_enemyList[0], _contruction.soAtack, _damage, false);
+                _atackPool.Get(transform.position).Init(_enemyList[0].GetComponent<EnemyController>(), _contruction.soAtack, _damage, false);
                 break;
             case SOConstruction.ConstructionType.Laser:
                 if (_laserCoroutine == null)
@@ -110,26 +108,28 @@ public class ConstructionBehaviour : MonoBehaviour
             case SOConstruction.ConstructionType.Bomb:
                 if (_contruction.soAtack != null)
                 {
-                    GameObject bomb = Instantiate(_AtackPrefab, transform.position, Quaternion.identity);
-                    bomb.GetComponent<AtackBehaviour>().Init(null,_contruction.soAtack, 0, true);
+                    _atackPool.Get(transform.position).Init(null, _contruction.soAtack, 0, true);
                     foreach (GameObject candidate in _enemyList.ToArray())
                     {
                         candidate.GetComponent<EnemyController>().Damaged(_damage);
                     }
                 }
                 break;
-
-
         }
     }
 
     private IEnumerator LaserShoot(GameObject enemy)
     {
-        GameObject laser = Instantiate(_laserPrefab, transform.position, Quaternion.identity);
-        _activeLaser = laser;
-        Animator laserAnimator = laser.GetComponent<Animator>();
-        if (laserAnimator != null && _contruction.soAtack.Animation != null)
-            laserAnimator.runtimeAnimatorController = _contruction.soAtack.Animation;
+        if (_activeLaser == null)
+        {
+            _activeLaser = Instantiate(_laserPrefab, transform.position, Quaternion.identity);
+            Animator laserAnimator = _activeLaser.GetComponent<Animator>();
+            if (laserAnimator != null && _contruction.soAtack.Animation != null)
+                laserAnimator.runtimeAnimatorController = _contruction.soAtack.Animation;
+        }
+        GameObject laser = _activeLaser;
+        laser.transform.position = transform.position;
+        laser.SetActive(true);
         float _damageTime = 0f;
 
         while (enemy != null && _enemyList.Contains(enemy))
@@ -163,9 +163,7 @@ public class ConstructionBehaviour : MonoBehaviour
             }
             yield return null;
         }
-
-        Destroy(laser);
-        _activeLaser = null;
+        laser.SetActive(false);
         _laserCoroutine = null;
     }
 

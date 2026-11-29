@@ -280,6 +280,7 @@ Transform:
   - {fileID: 3411348917743028793}
   - {fileID: 2225348621149760562}
   - {fileID: 8734870506782473720}
+  - {fileID: 4943926714213784556}
   m_Father: {fileID: 1784030814203569157}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1480990451018835183
@@ -1102,6 +1103,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretPlacementManager
   _tilemap: {fileID: 0}
+  _blockedTilemaps: []
   _mousePosition: {fileID: -1654692200621890270, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _mouseClick: {fileID: 3001919216989983466, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _constructionPrefab: {fileID: 1278468934535428635, guid: af2e36b22fed66141ba8f6dda79e23cd, type: 3}
@@ -1117,6 +1119,7 @@ MonoBehaviour:
   _levelLabel: {fileID: 7173847648587918863}
   _upgradeLabel: {fileID: 7879526342822054121}
   _gameManager: {fileID: 3538235822940284558}
+  _atackPool: {fileID: 6200138980955966695}
 --- !u!1 &2924246175096184429
 GameObject:
   m_ObjectHideFlags: 0
@@ -2536,6 +2539,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 972543012097860835}
+  - component: {fileID: 1279727042760488084}
   m_Layer: 0
   m_Name: Info
   m_TagString: Untagged
@@ -2562,6 +2566,18 @@ Transform:
   - {fileID: 8829977109342185802}
   m_Father: {fileID: 5678551910685953129}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!225 &1279727042760488084
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5379605798071920410}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &5526805113723061635
 GameObject:
   m_ObjectHideFlags: 0
@@ -4037,6 +4053,52 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &8913807240794183970
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4943926714213784556}
+  - component: {fileID: 6200138980955966695}
+  m_Layer: 0
+  m_Name: AtackPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4943926714213784556
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8913807240794183970}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 120.15106, y: 46.950466, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3006270707413542457}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6200138980955966695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8913807240794183970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9691be14b08486645a3615a1bca3fdc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AtackPool
+  _atackPrefab: {fileID: 3433735979065631708, guid: 6e46986c59d0e844fa8981836408aa88, type: 3}
+  _initialSize: 30
 --- !u!1 &9038612244362738877
 GameObject:
   m_ObjectHideFlags: 0

@@ -65,6 +65,7 @@ public class GameManager : MonoBehaviour
         MinesL3 = 0;
         Time.timeScale = 1f;
         _waveManager.StartWave(0);
+        _money = 30;
         OnMoneyChange?.Invoke(_money);
         StartCoroutine(AddMoney());
     }

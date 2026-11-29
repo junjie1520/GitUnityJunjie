@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class TurretPlacementManager : MonoBehaviour
 {
     [SerializeField] private Tilemap _tilemap;
+    [SerializeField] private Tilemap[] _blockedTilemaps;
     [SerializeField] private InputActionReference _mousePosition;
     [SerializeField] private InputActionReference _mouseClick;
     [SerializeField] private GameObject _constructionPrefab;
@@ -20,6 +21,7 @@ public class TurretPlacementManager : MonoBehaviour
     [SerializeField] private Text _levelLabel;
     [SerializeField] private Text _upgradeLabel;
     [SerializeField] private GameManager _gameManager;
+    [SerializeField] private AtackPool _atackPool;
     public event Action<int, int> OnMinePlaceOrUpgrade;
     private List<ConstructionBehaviour> _constructions = new List<ConstructionBehaviour>();
     public ConstructionBehaviour[] Constructions => _constructions.ToArray();
@@ -91,11 +93,21 @@ public class TurretPlacementManager : MonoBehaviour
         return cell.x <= min.x || cell.x >= max.x || cell.y <= min.y || cell.y >= max.y;
     }
 
+    private bool IsBlocked(Vector3Int cell)
+    {
+        if (_tilemap.HasTile(cell)) return true;
+        foreach (Tilemap layer in _blockedTilemaps)
+        {
+            if (layer.HasTile(cell)) return true;
+        }
+        return false;
+    }
+
     public void SelectCell(Vector3Int cell)
     {
         CloseMenus();
 
-        if (IsBorderCell(cell) || _tilemap.HasTile(cell))
+        if (IsBorderCell(cell) || IsBlocked(cell))
         {
             return;
         }
@@ -139,6 +151,7 @@ public class TurretPlacementManager : MonoBehaviour
             Vector3 position = _tilemap.GetCellCenterWorld(_selectedCell);
             GameObject newConstruction = Instantiate(_constructionPrefab, position, Quaternion.identity);
             ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
+            construction.SetPool(_atackPool);
             construction.Init(_firstLevels[type]);
             _constructions.Add(construction);
             if (construction.Construction.Type == SOConstruction.ConstructionType.Mine)
@@ -219,6 +232,7 @@ public class TurretPlacementManager : MonoBehaviour
     {
         GameObject newConstruction = Instantiate(_constructionPrefab, constructionData.position, Quaternion.identity);
         ConstructionBehaviour construction = newConstruction.GetComponent<ConstructionBehaviour>();
+        construction.SetPool(_atackPool);
         construction.Init(GetConstructionByType(constructionData.type));
         construction.Level = constructionData.level;
         GetCount(construction.Construction.Type,1);
@@ -258,9 +272,9 @@ public class TurretPlacementManager : MonoBehaviour
         switch (type)
         {
             case SOConstruction.ConstructionType.Projectil: return 10;
-            case SOConstruction.ConstructionType.Laser: return 5;
+            case SOConstruction.ConstructionType.Laser: return 4;
             case SOConstruction.ConstructionType.Mine: return 5;
-            case SOConstruction.ConstructionType.Bomb: return 2;
+            case SOConstruction.ConstructionType.Bomb: return 4;
             default: return 0;
         }
     }

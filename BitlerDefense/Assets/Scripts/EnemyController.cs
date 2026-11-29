@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class EnemyController : MonoBehaviour
@@ -27,13 +28,15 @@ public class EnemyController : MonoBehaviour
 
     public void Inicializar(SOEnemigos SO)
     {
+        _dead = false;
+        _nextDirection = "";
+        _collider.enabled = true;
+        _spriteRenderer.flipX = false;
+
         _enemy = SO;
         _hp = _enemy.HP;
- 
         ChangeDirection(_enemy.Direction, transform.position);
-
         _animator.runtimeAnimatorController = _enemy.AnimatorController;
-
         _animator.Play("FullHP");
     }
 
@@ -55,7 +58,14 @@ public class EnemyController : MonoBehaviour
         _rigidbody.linearVelocity = Vector2.zero;
         _nextDirection = "";
         _collider.enabled = false;
-        Destroy(gameObject, 0.667f);
+        StartCoroutine(Deactivate()); 
+    }
+    
+    private IEnumerator Deactivate()
+    {
+        yield return new WaitForSeconds(0.667f);
+        OnDeath = null;
+        gameObject.SetActive(false);
     }
 
     public void SetNextDirection(string direction, Vector3 nodeCenter)

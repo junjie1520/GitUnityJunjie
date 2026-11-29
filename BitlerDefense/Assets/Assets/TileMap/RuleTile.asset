@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d1514134bc4fbd41bb739b1b9a49231, type: 3}
   m_Name: RuleTile
   m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.RuleTile
-  m_DefaultSprite: {fileID: 7482667652216324306, guid: 63b56ddaa8a13c4449b74ed841227238, type: 3}
+  m_DefaultSprite: {fileID: -5664050802494629814, guid: 802210f0a21f7bb468a73dac38b9cc76, type: 3}
   m_DefaultGameObject: {fileID: 0}
   m_DefaultColliderType: 1
   m_TilingRules:
